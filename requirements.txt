@@ -1,0 +1,8 @@
+fastapi
+uvicorn
+python-multipart
+networkx
+PyMuPDF
+python-pptx
+python-docx
+pywin32

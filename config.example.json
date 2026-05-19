@@ -1,0 +1,15 @@
+{
+  "database_path": "second_brain.db",
+  "sample_dir": "sample_materials",
+  "upload_dir": "uploaded_materials",
+  "max_file_bytes": 209715200,
+  "llm": {
+    "mode": "api",
+    "api_key": "replace-with-your-api-key",
+    "base_url": "https://api.openai.com/v1",
+    "model": "gpt-4o-mini",
+    "temperature": 0.2,
+    "max_tokens": 1200,
+    "timeout": 45
+  }
+}

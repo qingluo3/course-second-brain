@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>大学课程 Second Brain</title>
+    <link rel="icon" href="/static/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/static/styles.css?v=20260518-graph-focus" />
+    <script>
+      window.MathJax = {
+        tex: { inlineMath: [["\\(", "\\)"], ["$", "$"]] },
+        svg: { fontCache: "global" },
+        startup: { typeset: false }
+      };
+    </script>
+    <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-mark">SB</div>
+          <div>
+            <strong>Second Brain</strong>
+            <span>课程知识图谱</span>
+          </div>
+        </div>
+        <nav class="nav">
+          <a href="#/" data-route="/">资料库</a>
+          <a href="#/import" data-route="/import">导入扫描</a>
+          <a href="#/search" data-route="/search">全文搜索</a>
+          <a href="#/ask" data-route="/ask">AI 问答</a>
+          <a href="#/graph" data-route="/graph">知识图谱</a>
+        </nav>
+        <div class="sidebar-panel">
+          <span class="eyebrow">状态</span>
+          <div id="miniStats" class="mini-stats">等待载入</div>
+        </div>
+      </aside>
+
+      <main class="workspace">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">Local Knowledge Base</p>
+            <h1 id="pageTitle">资料库首页</h1>
+          </div>
+          <button id="demoButton" class="button primary" type="button">导入示例资料</button>
+        </header>
+        <section id="view" class="view"></section>
+      </main>
+    </div>
+
+    <template id="dashboardTemplate">
+      <div class="metrics" id="metrics"></div>
+      <div class="section-title">
+        <h2>课程资料目录</h2>
+        <a class="text-link" href="#/import">扫描新文件夹</a>
+      </div>
+      <div id="courseList" class="course-list"></div>
+    </template>
+
+    <template id="importTemplate">
+      <div class="import-grid">
+        <form id="importForm" class="tool-panel">
+          <h2>扫描本地文件夹</h2>
+          <label for="folderPath">本地资料文件夹路径</label>
+          <div class="input-row">
+            <input id="folderPath" name="path" type="text" placeholder="例如：C:\course\machine-learning" />
+            <button class="button primary" type="submit">开始扫描</button>
+          </div>
+          <label class="checkbox-row">
+            <input id="clearExisting" type="checkbox" checked />
+            <span>导入前清空当前索引</span>
+          </label>
+        </form>
+        <form id="uploadForm" class="tool-panel">
+          <h2>上传单个文件</h2>
+          <label for="fileUpload">课程资料文件</label>
+          <input id="fileUpload" type="file" />
+          <label class="checkbox-row">
+            <input id="uploadClearExisting" type="checkbox" />
+            <span>上传前清空当前索引</span>
+          </label>
+          <button class="button primary" type="submit">上传并索引</button>
+        </form>
+      </div>
+      <div class="tool-panel helper-panel">
+        <h2>扫描范围</h2>
+        <p>支持 Markdown、TXT、PDF、PPTX、DOCX 和常见代码文件。当前环境没有 PyMuPDF、python-pptx、python-docx 时，会启用轻量回退解析。</p>
+        <button id="samplePathButton" class="button" type="button">填入示例路径</button>
+      </div>
+      <div id="importResult" class="result-panel"></div>
+    </template>
+
+    <template id="searchTemplate">
+      <form id="searchForm" class="search-bar">
+        <input id="searchInput" type="search" placeholder="搜索概念、公式、算法、文件内容..." />
+        <button class="button primary" type="submit">搜索</button>
+      </form>
+      <div id="searchResults" class="results-list"></div>
+    </template>
+
+    <template id="askTemplate">
+      <div class="qa-layout">
+        <form id="askForm" class="tool-panel">
+          <label for="questionInput">问题</label>
+          <textarea id="questionInput" placeholder="例如：梯度下降是什么意思？"></textarea>
+          <button class="button primary" type="submit">基于资料回答</button>
+        </form>
+        <aside class="tool-panel">
+          <h2>问答历史</h2>
+          <div id="qaHistory" class="history-list"></div>
+        </aside>
+      </div>
+      <div id="answerPanel" class="answer-panel">回答会显示在这里，并附带来源文件。</div>
+    </template>
+
+    <template id="graphTemplate">
+      <div class="graph-toolbar">
+        <div>
+          <h2>课程 - 文件 - 概念</h2>
+          <p>默认显示课程和文件。点击文件展开概念，点击概念查看学习路径。</p>
+        </div>
+        <div class="graph-actions">
+          <input id="graphSearch" type="search" placeholder="筛选节点..." />
+          <label class="range-chip" for="conceptLimit">
+            概念数
+            <input id="conceptLimit" type="range" min="3" max="20" step="1" value="5" />
+            <span id="conceptLimitValue">5</span>
+          </label>
+          <label class="toggle-chip"><input id="showCourses" type="checkbox" checked />课程</label>
+          <label class="toggle-chip"><input id="showFiles" type="checkbox" checked />文件</label>
+          <label class="toggle-chip"><input id="showConcepts" type="checkbox" checked />概念</label>
+          <button id="zoomOutGraph" class="button" type="button">-</button>
+          <button id="resetGraph" class="button" type="button">重置</button>
+          <button id="zoomInGraph" class="button" type="button">+</button>
+          <button id="refreshGraph" class="button" type="button">刷新</button>
+        </div>
+      </div>
+      <div id="graphStatus" class="graph-status"></div>
+      <div class="graph-wrap">
+        <svg id="graphCanvas" viewBox="0 0 1100 680" role="img" aria-label="知识图谱"></svg>
+      </div>
+    </template>
+
+    <template id="fileTemplate">
+      <article id="fileDetail" class="detail"></article>
+    </template>
+
+    <template id="conceptTemplate">
+      <article id="conceptDetail" class="detail"></article>
+    </template>
+
+    <script src="/static/app.js?v=20260518-graph-focus" defer></script>
+  </body>
+</html>

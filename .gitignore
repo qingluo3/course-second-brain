@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.playwright-mcp/
+second_brain.db
+second_brain.db-*
+*.db-wal
+*.db-shm
+uploaded_materials/
+*.log
+graph-*.png
+.env
+config.json
+.venv/
+venv/
